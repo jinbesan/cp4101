@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Simple HTML Website</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href=" {{ url_for('static', filename='style.css') }}" >
+</head>
+<body>
+    <header>
+        <h1>Welcome to My Simple Website</h1>
+        <nav>
+            <a href="#">Home</a>
+            <a href="#">About</a>
+            <a href="#">Contact</a>
+        </nav>
+    </header>
+    <main>
+        <h2>Hello!</h2>
+        <p>This is a simple HTML website template. You can edit this content to suit your needs.</p>
+        <div class="datasets">
+            <h3>Datasets</h3>
+            <ul>
+                <li>Dataset 1</li>
+                <li>Dataset 2</li>
+                <li>Dataset 3</li>
+            </ul>
+        </div>
+        <div class="scripts">
+            <h3>Scripts</h3>
+            <ul>
+                <li>Script 1</li>
+                <li>Script 2</li>
+                <li>Script 3</li>
+            </ul>
+        </div>
+        <form action="/upload" method="post" enctype="multipart/form-data">
+            <label for="file">Upload a file:</label>
+            <input type="file" id="file" name="file">
+            <button type="submit">Upload</button>
+        </form>
+
+        <h2>Upload Data + Script</h2>
+        <form action="{{ url_for('run_script') }}" method="POST" enctype="multipart/form-data">
+            <label>Data File:</label>
+            <input type="file" name="data_file" required><br><br>
+
+            <label>Script File (Python):</label>
+            <input type="file" name="script_file" required><br><br>
+
+            <button type="submit" class="btn btn-primary">Run Script</button>
+        </form>
+        <div class="visualizations">
+        {% if output %}
+        <div class="card p-3 mt-3">
+            <h3>Results</h3>
+            <pre>{{ output }}</pre>
+        </div>
+        {% endif %}
+        {% if images %}
+            <div class="card p-3 mt-3">
+                <h3>Generated Images</h3>
+                {% for img in images %}
+                    <img src="{{ url_for('serve_result', run_id=run_id, filename=img) }}" alt="Result Image" style="max-width: 100%; margin-bottom: 10px;">
+                {% endfor %}
+            </div>
+        {% endif %}
+        </div>
+    </main>
+    <footer>
+        &copy; 2025 CP4100 Project
+    </footer>
+</body>
+</html>
