@@ -20,15 +20,15 @@
         <form action="{{ url_for('run_predefined') }}" method="POST">
             <div class="datasets">
                 <h3>Datasets</h3>            
-                {% for data in datasets %}
-                    <input type="radio" id="{{ data }}" name="datafiles" value="{{ data }}">
-                    <label for="{{ data }}">{{ data }}</label><br>
+                {% for dataset in datasets %}
+                    <input type="radio" id="{{ dataset }}" name="dataset" value="{{ dataset }}">
+                    <label for="{{ dataset }}">{{ dataset }}</label><br>
                 {% endfor %}
             </div>
             <div class="scripts">
                 <h3>Scripts</h3>
                 {% for script in scripts %}
-                    <input type="radio" id="{{ script }}" name="scripts" value="{{ script }}">
+                    <input type="radio" id="{{ script }}" name="script" value="{{ script }}">
                     <label for="{{ script }}">{{ script }}</label><br>
                 {% endfor %}
             </div>
