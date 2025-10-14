@@ -19,18 +19,30 @@
         <h2>Select Data + Script</h2>
         <form action="{{ url_for('run_predefined') }}" method="POST">
             <div class="datasets">
-                <h3>Datasets</h3>            
-                {% for dataset in datasets %}
-                    <input type="radio" id="{{ dataset }}" name="dataset" value="{{ dataset }}">
-                    <label for="{{ dataset }}">{{ dataset }}</label><br>
-                {% endfor %}
+                <h3>Datasets</h3>
+                <label>Select a dataset:</label><br>
+                <select name="dataset" id="dataset" required>            
+                    {% for dataset in datasets %}
+                        <!--
+                        <input type="radio" id="{{ dataset }}" name="dataset" value="{{ dataset }}">
+                        <label for="{{ dataset }}">{{ dataset }}</label><br>
+                        -->
+                        <option value="{{ dataset }}">{{ dataset }}</option>
+                    {% endfor %}
+                </select>
             </div>
             <div class="scripts">
                 <h3>Scripts</h3>
-                {% for script in scripts %}
-                    <input type="radio" id="{{ script }}" name="script" value="{{ script }}">
-                    <label for="{{ script }}">{{ script }}</label><br>
-                {% endfor %}
+                <label>Select a script:</label><br>
+                <select name="script" id="script" required>
+                    {% for script in scripts %}
+                        <!--
+                        <input type="radio" id="{{ script }}" name="script" value="{{ script }}">
+                        <label for="{{ script }}">{{ script }}</label><br>
+                        -->
+                        <option value="{{ script }}">{{ script }}</option>
+                    {% endfor %}
+                </select>
             </div>
             <br>
             <button type="submit" class="btn btn-primary">Run Selected</button>
@@ -45,7 +57,7 @@
             <label>Script File (Python):</label>
             <input type="file" name="script_file" required><br><br>
 
-            <button type="submit" class="btn btn-primary">Run Script</button>
+            <button type="submit" class="btn btn-primary">Upload and Run</button>
         </form>
         <div class="visualizations">
         {% if output %}

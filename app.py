@@ -23,8 +23,8 @@ def load_scripts():
         return scripts
     return []
 
+# runs the script with the dataset and captures output
 def run(data_filename, script_filename):
-
 
     run_id = str(uuid.uuid4())
     run_dir = os.path.join(RESULTS_FOLDER, run_id)
@@ -49,25 +49,38 @@ def run(data_filename, script_filename):
         output = result.stdout or result.stderr
     except Exception as e:
         output = f"Error running script: {e}"
-    print(output)
-    print("finished running script")
-    images = [f for f in os.listdir(run_dir) if f.lower().endswith((".png", ".jpg", ".jpeg"))]
-    print("found images:", images)
-    return output, images, run_id
+
+
+    with open(os.path.join(run_dir, "output.txt"), "w", encoding="utf-8") as f:
+        f.write(output)
+
+    return run_id
 
 
 @app.route("/")
 def home():
     datasets = load_datasets()
     scripts = load_scripts()
+    run_id = request.args.get("run_id")
+    output = None
+    images = []
 
-    
+    if run_id:
+        run_dir = os.path.join(RESULTS_FOLDER, run_id)
+        images = [f for f in os.listdir(run_dir) if f.lower().endswith((".png", ".jpg", ".jpeg"))]
+        with open(os.path.join(run_dir, "output.txt"), "r", encoding="utf-8") as f:
+            print("Reading output.txt")
+            output = f.read()    
 
     return render_template("index.html", 
                            datasets=datasets, 
-                           scripts=scripts
+                           scripts=scripts,
+                           output=output,
+                           images=images,
+                           run_id=run_id
                            )
 
+# uploads files and runs script
 @app.route("/run_script", methods=["POST"])
 def run_script():
     data_file = request.files["data_file"]
@@ -79,10 +92,9 @@ def run_script():
     data_file.save(os.path.join(DATASETS_FOLDER, data_file.filename))
     script_file.save(os.path.join(SCRIPTS_FOLDER, script_file.filename))
 
+    run_id = run(data_file.filename, script_file.filename)
 
-    output, images, run_id = run(data_file.filename, script_file.filename)
-
-    return render_template("index.html", output=output, images=images, run_id=run_id)
+    return redirect(url_for("home", run_id=run_id))
 
 # downloads file
 @app.route("/results/<run_id>/<filename>")
@@ -90,14 +102,15 @@ def serve_result(run_id, filename):
     print(f"Serving file {filename} from run {run_id}")
     return send_from_directory(os.path.join(RESULTS_FOLDER, run_id), filename)
 
+# runs predefined dataset and script
 @app.route("/run_predefined", methods=["POST"])
 def run_predefined():
     data_filename = request.form.get("dataset")
     script_filename = request.form.get("script")
 
-    output, images, run_id = run(data_filename, script_filename)
+    run_id = run(data_filename, script_filename)
     
-    return render_template("index.html", output=output, images=images, run_id=run_id)
+    return redirect(url_for("home", run_id=run_id))
 
 if __name__ == "__main__":
     app.run(debug=True)
